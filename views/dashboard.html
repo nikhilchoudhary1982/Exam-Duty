@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Exam Invigilation Management System — Dashboard">
+  <title>Dashboard — Exam Invigilation System</title>
+  <link rel="stylesheet" href="/public/css/style.css">
+</head>
+<body>
+  <div class="app-layout">
+    <!-- Navbar -->
+    <nav class="navbar">
+      <div class="navbar-brand">
+        <div class="brand-icon">📋</div>
+        <div>
+          <h2>Invigilation System</h2>
+          <span>Management Dashboard</span>
+        </div>
+      </div>
+      <div class="navbar-actions">
+        <div class="admin-badge">
+          <span class="dot"></span>
+          <span>{{ admin }}</span>
+        </div>
+        <button id="themeToggle" class="btn btn-secondary btn-icon" title="Toggle Theme">🌓</button>
+        <button id="logoutBtn" class="btn btn-secondary btn-sm">⎋ Logout</button>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+      <!-- Tab Navigation -->
+      <div class="tab-nav" role="tablist">
+        <button class="tab-btn active" data-tab="faculty" role="tab">👤 Faculty</button>
+        <button class="tab-btn" data-tab="setup" role="tab">🏛️ Rooms & Sessions</button>
+        <button class="tab-btn" data-tab="availability" role="tab">📌 Duty Assignments</button>
+      </div>
+
+      <!-- ═══════════ FACULTY TAB ═══════════ -->
+      <div id="tab-faculty" class="tab-panel active">
+        <div class="section-header">
+          <h2>👤 Faculty Directory <span id="facultyCount" class="count-badge">0</span></h2>
+          <button class="btn btn-primary" id="addFacultyBtn">+ Add Faculty</button>
+        </div>
+
+        <!-- Dashboard Statistics -->
+        <div class="stats-bar" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-md); margin-bottom: var(--space-xl);">
+          <div class="card stat-card">
+            <div class="stat-label">Total Faculty</div>
+            <div class="stat-value" id="statsTotal">0</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-label">Available Faculty</div>
+            <div class="stat-value" id="statsAvailable" style="color: var(--success);">0</div>
+          </div>
+          <div class="card stat-card">
+            <div class="stat-label">Duty Assigned Faculty</div>
+            <div class="stat-value" id="statsAssigned" style="color: var(--accent-primary);">0</div>
+          </div>
+        </div>
+
+        <!-- Faculty Shift Status Filter -->
+        <div class="card" style="margin-bottom: var(--space-lg);" id="facultyShiftCard">
+          <div class="card-header">
+            <h3 class="card-title">📊 Faculty Shift Status</h3>
+          </div>
+          <div class="inline-form">
+            <div class="form-group">
+              <label for="facultyShiftSession">Select Session to View Status</label>
+              <select id="facultyShiftSession" class="form-control">
+                <option value="">All faculty (no session filter)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th style="text-align:right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="facultyTableBody">
+              <tr><td colspan="4"><div class="empty-state"><div class="empty-icon">👤</div><p>No faculty members yet. Add one to get started.</p></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ═══════════ ROOMS & SESSIONS TAB (MERGED) ═══════════ -->
+      <div id="tab-setup" class="tab-panel">
+        <!-- Rooms Section -->
+        <div class="section-header">
+          <h2>🏛️ Exam Rooms <span id="roomCount" class="count-badge">0</span></h2>
+          <button class="btn btn-primary" id="addRoomBtn">+ Add Room</button>
+        </div>
+        <div class="table-wrapper" style="margin-bottom: var(--space-2xl);">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Room Number</th>
+                <th>Seating Capacity</th>
+                <th style="text-align:right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="roomsTableBody">
+              <tr><td colspan="3"><div class="empty-state"><div class="empty-icon">🏛️</div><p>No rooms configured yet.</p></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Sessions Section -->
+        <div class="section-header">
+          <h2>📅 Exam Sessions <span id="sessionCount" class="count-badge">0</span></h2>
+        </div>
+        <div class="card" style="margin-bottom: var(--space-lg);">
+          <div class="card-header">
+            <h3 class="card-title">Generate Sessions for a Date</h3>
+          </div>
+          <div class="inline-form">
+            <div class="form-group">
+              <label for="sessionDate">Select Date</label>
+              <input type="date" id="sessionDate" class="form-control">
+            </div>
+            <div class="form-group" style="padding-top: 10px;">
+              <label>Select Shifts</label>
+              <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+                <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; font-weight: normal;">
+                  <input type="checkbox" name="shiftSelection" value="Morning" checked> Morning
+                </label>
+                <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; font-weight: normal;">
+                  <input type="checkbox" name="shiftSelection" value="Afternoon" checked> Afternoon
+                </label>
+                <label style="display: flex; align-items: center; gap: 5px; cursor: pointer; font-weight: normal;">
+                  <input type="checkbox" name="shiftSelection" value="Evening" checked> Evening
+                </label>
+              </div>
+            </div>
+            <button class="btn btn-primary" id="generateSessionsBtn" style="height:44px;">Generate Shifts</button>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Shift</th>
+                <th style="text-align:right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="sessionsTableBody">
+              <tr><td colspan="3"><div class="empty-state"><div class="empty-icon">📅</div><p>No sessions generated yet. Select a date above to create shifts.</p></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ═══════════ ASSIGNMENTS TAB (UNIFIED) ═══════════ -->
+      <div id="tab-availability" class="tab-panel">
+        <div class="section-header">
+          <h2>📌 Duty Assignments <span id="availabilityCount" class="count-badge">0</span></h2>
+        </div>
+        <div class="card" style="margin-bottom: var(--space-lg);">
+          <div class="card-header">
+            <h3 class="card-title">New Duty Assignment</h3>
+          </div>
+          <div class="inline-form">
+            <div class="form-group">
+              <label for="availFaculty">Faculty</label>
+              <select id="availFaculty" class="form-control">
+                <option value="">Select Faculty...</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="availSession">Session</label>
+              <select id="availSession" class="form-control">
+                <option value="">Select Session...</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="availRoom">Room</label>
+              <select id="availRoom" class="form-control">
+                <option value="">Select Room...</option>
+              </select>
+            </div>
+            <button class="btn btn-primary" id="markUnavailableBtn" style="height:44px;">Assign Duty</button>
+          </div>
+          <div class="form-group" style="display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 0 20px 20px;">
+            <input type="checkbox" id="assignSendEmailQuick" checked style="width: auto; height: auto;">
+            <label for="assignSendEmailQuick" style="margin: 0; font-weight: normal; cursor: pointer; font-size: 0.9rem;">Send schedule email to faculty immediately</label>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Faculty</th>
+                <th>Role</th>
+                <th>Date</th>
+                <th>Shift</th>
+                <th>Room</th>
+                <th style="text-align:right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="availabilityTableBody">
+              <tr><td colspan="6"><div class="empty-state"><div class="empty-icon">📌</div><p>No duty assignments yet.</p></div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ MODALS ═══════════ -->
+
+  <!-- Faculty Modal -->
+  <div id="facultyModal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="facultyModalTitle">Add Faculty</h3>
+        <button class="modal-close" onclick="closeModal('facultyModal')">×</button>
+      </div>
+      <form id="facultyForm">
+        <input type="hidden" id="facultyId">
+        <div class="form-group">
+          <label for="facultyName">Full Name</label>
+          <input type="text" id="facultyName" class="form-control" placeholder="e.g. Dr. John Smith" required>
+        </div>
+        <div class="form-group">
+          <label for="facultyRole">Role</label>
+          <select id="facultyRole" class="form-control" required>
+            <option value="">Select role...</option>
+            <option value="Teacher">Teacher</option>
+            <option value="TA">TA (Teaching Assistant)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="facultyEmail">Email Address</label>
+          <input type="email" id="facultyEmail" class="form-control" placeholder="e.g. john@university.edu" required>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('facultyModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Faculty</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Room Modal -->
+  <div id="roomModal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 id="roomModalTitle">Add Room</h3>
+        <button class="modal-close" onclick="closeModal('roomModal')">×</button>
+      </div>
+      <form id="roomForm">
+        <input type="hidden" id="roomId">
+        <div class="form-group">
+          <label for="roomNumber">Room Number / Name</label>
+          <input type="text" id="roomNumber" class="form-control" placeholder="e.g. Hall A, Room 101" required>
+        </div>
+        <div class="form-group">
+          <label for="roomCapacity">Seating Capacity</label>
+          <input type="number" id="roomCapacity" class="form-control" placeholder="e.g. 100" min="1" required>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeModal('roomModal')">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Room</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="/public/js/app.js"></script>
+</body>
+</html>

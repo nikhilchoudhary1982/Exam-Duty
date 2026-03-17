@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Exam Invigilation Management System — Admin Login">
+  <title>Login — Exam Invigilation System</title>
+  <link rel="stylesheet" href="/public/css/style.css">
+</head>
+<body>
+  <div class="login-wrapper">
+    <div class="login-card">
+      <div class="logo">
+        <div class="logo-icon">📋</div>
+        <h1>Invigilation System</h1>
+        <p class="subtitle">Sign in to manage exam schedules</p>
+      </div>
+      
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input type="text" id="username" name="username" class="form-control" placeholder="Enter your username" required autocomplete="username">
+        </div>
+        
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" class="form-control" placeholder="Enter your password" required autocomplete="current-password">
+        </div>
+        
+        <div id="loginError" style="display:none; margin-bottom: var(--space-md); padding: 12px; border-radius: var(--radius-md); font-size: var(--font-size-sm); background: var(--danger-bg); color: var(--danger); border: 1px solid rgba(239, 68, 68, 0.2); text-align: center;"></div>
+        
+        <button type="submit" id="loginBtn" class="btn btn-primary btn-lg btn-block">
+          Sign In
+        </button>
+        <div style="text-align: center; margin-top: var(--space-lg);">
+          <a href="/forgot-password" style="font-size: var(--font-size-sm); color: var(--text-muted); text-decoration: none;">Forgot Password?</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('loginBtn');
+      const errDiv = document.getElementById('loginError');
+      
+      btn.disabled = true;
+      btn.innerHTML = '<span class="loading-spinner"></span> Signing in...';
+      errDiv.style.display = 'none';
+
+      try {
+        const res = await fetch('/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: document.getElementById('username').value,
+            password: document.getElementById('password').value
+          })
+        });
+        const data = await res.json();
+        
+        if (res.ok) {
+          window.location.href = '/';
+        } else {
+          errDiv.textContent = data.error || 'Login failed';
+          errDiv.style.display = 'block';
+        }
+      } catch (err) {
+        errDiv.textContent = 'Network error. Please try again.';
+        errDiv.style.display = 'block';
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = 'Sign In';
+      }
+    });
+  </script>
+</body>
+</html>
